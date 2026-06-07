@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Button Clicker AWS</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 2rem;
+        line-height: 1.5;
+      }
+
+      button {
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+
+      #status {
+        margin-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Button Clicker AWS</h1>
+    <p>This is a Phase 1 frontend placeholder.</p>
+
+    <button id="click-button" type="button">Click Me</button>
+    <p id="status">Status: waiting for a future API connection.</p>
+
+    <script>
+      function sendClickPlaceholder() {
+        const status = document.getElementById("status");
+        status.textContent =
+          "Status: button clicked locally. API integration will be added later.";
+      }
+
+      document
+        .getElementById("click-button")
+        .addEventListener("click", sendClickPlaceholder);
+    </script>
+  </body>
+</html>

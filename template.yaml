@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  button-clicker-aws Phase 1 skeleton.
+  This template shows the intended resources for later phases.
+
+Resources:
+  ClickFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      # This is the Lambda function that will later receive click events.
+      FunctionName: button-clicker-function
+      CodeUri: src/
+      Handler: app.lambda_handler
+      Runtime: python3.12
+      Timeout: 10
+      Environment:
+        Variables:
+          # Placeholder value for later use in the application code.
+          TABLE_NAME: !Ref ClickTable
+      Events:
+        ClickRoute:
+          # This creates a simple HTTP API route: POST /click
+          Type: HttpApi
+          Properties:
+            Path: /click
+            Method: POST
+
+  ClickTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      # This table is a placeholder for storing click events later.
+      TableName: button-clicker-table
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: clickId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: clickId
+          KeyType: HASH
+
+Outputs:
+  ClickApiUrl:
+    Description: URL for the future HTTP API endpoint.
+    Value: !Sub 'https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/click'
+
+  ClickFunctionName:
+    Description: Name of the Lambda function.
+    Value: !Ref ClickFunction
+
+  ClickTableName:
+    Description: Name of the DynamoDB table.
+    Value: !Ref ClickTable
