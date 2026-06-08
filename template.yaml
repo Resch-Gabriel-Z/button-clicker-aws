@@ -1,22 +1,30 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  button-clicker-aws Phase 1 skeleton.
-  This template shows the intended resources for later phases.
+  button-clicker-aws Phase 3 template.
+  This template stores validated click events in DynamoDB.
 
 Resources:
   ClickFunction:
     Type: AWS::Serverless::Function
     Properties:
-      # This is the Lambda function that will later receive click events.
+      # This Lambda receives click events and writes them to DynamoDB.
       FunctionName: button-clicker-function
       CodeUri: src/
       Handler: app.lambda_handler
       Runtime: python3.12
       Timeout: 10
+      Policies:
+        # Allow the function to write click events to the table.
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:PutItem
+              Resource: !GetAtt ClickTable.Arn
       Environment:
         Variables:
-          # Placeholder value for later use in the application code.
+          # The Lambda reads this table name at runtime.
           TABLE_NAME: !Ref ClickTable
       Events:
         ClickRoute:
@@ -29,14 +37,14 @@ Resources:
   ClickTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      # This table is a placeholder for storing click events later.
+      # This table stores click events using click_id as the primary key.
       TableName: button-clicker-table
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
-        - AttributeName: clickId
+        - AttributeName: click_id
           AttributeType: S
       KeySchema:
-        - AttributeName: clickId
+        - AttributeName: click_id
           KeyType: HASH
 
 Outputs:

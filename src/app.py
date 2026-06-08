@@ -1,6 +1,9 @@
 import json
+import os
 import uuid
 from datetime import datetime, timezone
+
+import boto3
 
 
 def json_response(status_code, payload):
@@ -20,7 +23,7 @@ def parse_body(event):
 
     try:
         payload = json.loads(body)
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, TypeError) as exc:
         raise ValueError("request body must be valid JSON") from exc
 
     if not isinstance(payload, dict):
@@ -63,8 +66,18 @@ def build_click_event(payload, event):
     }
 
 
+def write_click_event(click_event, dynamodb_resource=None):
+    table_name = os.environ.get("TABLE_NAME")
+    if not table_name:
+        raise RuntimeError("TABLE_NAME environment variable is not set")
+
+    dynamodb = dynamodb_resource or boto3.resource("dynamodb")
+    table = dynamodb.Table(table_name)
+    return table.put_item(Item=click_event)
+
+
 def lambda_handler(event, context):
-    """Validate a click request and build a local click event."""
+    """Validate a click request and store the click event in DynamoDB."""
     try:
         payload = parse_body(event)
         validated_payload = validate_click_payload(payload)
@@ -73,10 +86,18 @@ def lambda_handler(event, context):
 
     click_event = build_click_event(validated_payload, event)
 
+    try:
+        write_click_event(click_event)
+    except RuntimeError as exc:
+        return json_response(500, {"error": str(exc)})
+    except Exception as exc:
+        print(f"failed to store click event: {exc}")
+        return json_response(500, {"error": "failed to store click event"})
+
     return json_response(
         200,
         {
-            "message": "click event accepted",
+            "message": "click event stored",
             "click_event": click_event,
         },
     )
