@@ -5,6 +5,21 @@ Description: >
   This template stores validated click events in DynamoDB.
 
 Resources:
+  ClickHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # This enables browser access for the small demo frontend.
+      CorsConfiguration:
+        # "*" is acceptable for this learning project only.
+        # A real app should restrict origins to known frontend domains.
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - Content-Type
+        AllowMethods:
+          - POST
+          - OPTIONS
+
   ClickFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -31,6 +46,7 @@ Resources:
           # This creates a simple HTTP API route: POST /click
           Type: HttpApi
           Properties:
+            ApiId: !Ref ClickHttpApi
             Path: /click
             Method: POST
 
@@ -50,7 +66,7 @@ Resources:
 Outputs:
   ClickApiUrl:
     Description: URL for the future HTTP API endpoint.
-    Value: !Sub 'https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/click'
+    Value: !Sub 'https://${ClickHttpApi}.execute-api.${AWS::Region}.amazonaws.com/click'
 
   ClickFunctionName:
     Description: Name of the Lambda function.

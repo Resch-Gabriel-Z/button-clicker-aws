@@ -24,21 +24,66 @@
   </head>
   <body>
     <h1>Button Clicker AWS</h1>
-    <p>This is a Phase 1 frontend placeholder.</p>
+    <p>This page sends a click event to the deployed backend API.</p>
 
     <button id="click-button" type="button">Click Me</button>
     <p id="status">Status: waiting for a future API connection.</p>
+    <p id="click-id"></p>
 
     <script>
-      function sendClickPlaceholder() {
-        const status = document.getElementById("status");
-        status.textContent =
-          "Status: button clicked locally. API integration will be added later.";
+      const API_URL = "https://6bahqdizqa.execute-api.eu-central-1.amazonaws.com/click";
+
+      const button = document.getElementById("click-button");
+      const status = document.getElementById("status");
+      const clickId = document.getElementById("click-id");
+
+      async function sendClick() {
+        if (API_URL === "PASTE_CLICK_API_URL_HERE") {
+          status.textContent =
+            "Status: paste your deployed ClickApiUrl into API_URL first.";
+          clickId.textContent = "";
+          return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Status: sending click...";
+        clickId.textContent = "";
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              button_id: "main-button",
+              timestamp: new Date().toISOString(),
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            const errorMessage = data.error || "request failed";
+            throw new Error(errorMessage);
+          }
+
+          status.textContent = "Status: click stored successfully.";
+
+          if (data.click_event && data.click_event.click_id) {
+            clickId.textContent = `Click ID: ${data.click_event.click_id}`;
+          } else {
+            clickId.textContent = "Click stored, but no click_id was returned.";
+          }
+        } catch (error) {
+          status.textContent = `Status: ${error.message}`;
+          clickId.textContent = "";
+        } finally {
+          button.disabled = false;
+        }
       }
 
-      document
-        .getElementById("click-button")
-        .addEventListener("click", sendClickPlaceholder);
+      button.addEventListener("click", sendClick);
     </script>
   </body>
 </html>

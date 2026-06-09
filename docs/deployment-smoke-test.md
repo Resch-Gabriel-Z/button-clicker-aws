@@ -60,6 +60,20 @@ Expected result:
 - JSON body with `message: "click event stored"`
 - Returned `click_event` data including `click_id`
 
+## Browser Frontend Note
+
+The static frontend now uses `fetch`, which does require CORS in the browser.
+
+If you updated the template to include CORS after your first deployment, run:
+
+```bash
+sam validate
+sam build
+sam deploy
+```
+
+Then paste the deployed `ClickApiUrl` into `frontend/index.html` before testing from the browser.
+
 ## Check DynamoDB
 
 ```bash

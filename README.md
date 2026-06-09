@@ -149,6 +149,70 @@ Delete the stack when you are done testing:
 sam delete --region eu-central-1
 ```
 
+## Phase 5: Frontend button to API
+
+This phase connects the static browser button to the deployed backend with `fetch`.
+
+Browser requests need CORS. Earlier `curl` tests worked without CORS because they were not running in a browser.
+
+### 1. Paste the deployed API URL into the frontend
+
+Open `frontend/index.html` and set the `API_URL` constant near the top of the script:
+
+```js
+const API_URL = "PASTE_CLICK_API_URL_HERE";
+```
+
+Replace it with your deployed `ClickApiUrl` value, for example:
+
+```js
+const API_URL = "https://your-api-id.execute-api.eu-central-1.amazonaws.com/click";
+```
+
+### 2. If you changed the SAM template for CORS
+
+This repo now includes a minimal demo CORS configuration for the HTTP API. If your deployed stack was created before this change, validate, build, and redeploy it:
+
+```bash
+sam validate
+sam build
+sam deploy
+```
+
+### 3. Open the frontend locally
+
+You can open the file directly in your browser or serve it locally with Python:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open:
+
+```text
+http://localhost:8000/frontend/
+```
+
+### 4. Test a click from the browser
+
+- Open the page
+- Click the button
+- Wait for the status text to update
+- Confirm that a returned `click_id` is shown on the page
+
+If the request fails, open the browser developer tools and check the network request and console output.
+
+### 5. Check DynamoDB after a browser click
+
+```bash
+aws dynamodb scan \
+  --table-name button-clicker-table \
+  --region eu-central-1 \
+  --max-items 5
+```
+
+You should see a new item after a successful browser request.
+
 ## Security Notes
 
 - Never commit AWS credentials, access keys, or secrets.
