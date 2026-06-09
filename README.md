@@ -265,6 +265,90 @@ http://localhost:8000/frontend/
 
 If `frontend/config.js` is missing or still contains the placeholder value, the page will show a clear status message and will not send the request.
 
+## Phase 7: Visual polish and S3 website hosting
+
+This phase keeps the frontend plain HTML, CSS, and JavaScript, but makes it feel more like a real small website.
+
+- The local page now uses a matte pastel card layout with a clearer status area.
+- The SAM template can now create an S3 static website bucket for the frontend.
+- The S3 website endpoint makes the demo frontend publicly reachable online.
+
+This is still demo hosting, not a production-grade frontend setup. A more professional version would later add CloudFront and possibly a custom domain, but those are intentionally out of scope here.
+
+### 1. Run local checks
+
+```bash
+.venv/bin/pytest -q
+sam validate
+sam build
+```
+
+### 2. Deploy the updated stack
+
+If you added the S3 website resources to your stack for the first time, deploy the updated SAM template:
+
+```bash
+sam deploy
+```
+
+### 3. Prepare frontend config
+
+Generate the local frontend config from CloudFormation outputs:
+
+```bash
+./scripts/write_frontend_config.sh
+```
+
+Or create it manually from the template:
+
+```bash
+cp frontend/config.example.js frontend/config.js
+```
+
+Then paste your deployed `ClickApiUrl` if needed.
+
+### 4. Upload the frontend to S3
+
+```bash
+./scripts/deploy_frontend_to_s3.sh
+```
+
+This uploads:
+
+- `frontend/index.html`
+- `frontend/config.js`
+
+### 5. Find the website URL
+
+Get the stack outputs:
+
+```bash
+aws cloudformation describe-stacks \
+  --stack-name button-clicker-aws \
+  --query "Stacks[0].Outputs"
+```
+
+Look for:
+
+- `FrontendBucketName`
+- `FrontendWebsiteUrl`
+- `ClickApiUrl`
+
+Open `FrontendWebsiteUrl` in your browser to use the hosted button.
+
+### 6. Verify a hosted click reached DynamoDB
+
+After pressing the hosted button, scan the table:
+
+```bash
+aws dynamodb scan \
+  --table-name button-clicker-table \
+  --region eu-central-1 \
+  --max-items 5
+```
+
+You should see a new click item appear after a successful hosted request.
+
 ## Security Notes
 
 - Never commit AWS credentials, access keys, or secrets.

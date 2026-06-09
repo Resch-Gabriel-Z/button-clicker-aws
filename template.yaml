@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  button-clicker-aws Phase 3 template.
-  This template stores validated click events in DynamoDB.
+  button-clicker-aws template.
+  This template powers the backend API and a demo S3-hosted frontend.
 
 Resources:
   ClickHttpApi:
@@ -63,9 +63,40 @@ Resources:
         - AttributeName: click_id
           KeyType: HASH
 
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      # This demo bucket hosts the static frontend as an S3 website.
+      # No explicit BucketName: CloudFormation generates a unique physical name.
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        # Keep ACLs blocked and allow public access only through the bucket policy below.
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PublicReadForWebsiteFiles
+            Effect: Allow
+            Principal: '*'
+            Action:
+              - s3:GetObject
+            Resource: !Sub '${FrontendBucket.Arn}/*'
+
 Outputs:
   ClickApiUrl:
-    Description: URL for the future HTTP API endpoint.
+    Description: URL for the click API endpoint.
     Value: !Sub 'https://${ClickHttpApi}.execute-api.${AWS::Region}.amazonaws.com/click'
 
   ClickFunctionName:
@@ -75,3 +106,11 @@ Outputs:
   ClickTableName:
     Description: Name of the DynamoDB table.
     Value: !Ref ClickTable
+
+  FrontendBucketName:
+    Description: Name of the S3 bucket that stores the static frontend files.
+    Value: !Ref FrontendBucket
+
+  FrontendWebsiteUrl:
+    Description: Public S3 website URL for the demo frontend.
+    Value: !GetAtt FrontendBucket.WebsiteURL
