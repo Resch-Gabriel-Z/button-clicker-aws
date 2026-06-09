@@ -13,13 +13,13 @@ A small serverless AWS learning project. The long-term goal is to track button c
 
 ## Current Status
 
-The project is now ready for a first backend-only deployment smoke test.
+The project now supports the full learning flow from browser click to stored DynamoDB item.
 
 - The Lambda validates incoming JSON requests.
 - Valid click events are written to DynamoDB.
 - Local pytest coverage exists for validation and the DynamoDB write path.
 - The SAM template defines the Lambda, HTTP API route, DynamoDB table, and write permission.
-- Frontend API integration is still intentionally not implemented.
+- The static frontend can call the deployed backend with `fetch`.
 
 ## Local Setup
 
@@ -157,17 +157,9 @@ Browser requests need CORS. Earlier `curl` tests worked without CORS because the
 
 ### 1. Paste the deployed API URL into the frontend
 
-Open `frontend/index.html` and set the `API_URL` constant near the top of the script:
+Phase 6 moves the frontend API URL into `frontend/config.js` so `frontend/index.html` does not need deployment-specific edits anymore.
 
-```js
-const API_URL = "PASTE_CLICK_API_URL_HERE";
-```
-
-Replace it with your deployed `ClickApiUrl` value, for example:
-
-```js
-const API_URL = "https://your-api-id.execute-api.eu-central-1.amazonaws.com/click";
-```
+Use the Phase 6 config steps below before testing the browser button.
 
 ### 2. If you changed the SAM template for CORS
 
@@ -213,8 +205,69 @@ aws dynamodb scan \
 
 You should see a new item after a successful browser request.
 
+## Phase 6: Frontend config cleanup
+
+This phase separates deployment-specific frontend configuration from the main application code.
+
+`frontend/config.js` is local deployment config. It should not contain secrets, but it should still stay out of git because it contains environment-specific values for your deployed stack.
+
+### 1. Create the local frontend config
+
+Copy the example file:
+
+```bash
+cp frontend/config.example.js frontend/config.js
+```
+
+Then edit `frontend/config.js` and paste your deployed `ClickApiUrl`:
+
+```js
+window.APP_CONFIG = {
+  API_URL: "https://your-api-id.execute-api.eu-central-1.amazonaws.com/click",
+};
+```
+
+### 2. Or generate it from the deployed stack
+
+If your AWS CLI is already configured, you can generate `frontend/config.js` automatically:
+
+```bash
+bash scripts/write_frontend_config.sh
+```
+
+This script reads the `ClickApiUrl` CloudFormation output from the `button-clicker-aws` stack and writes `frontend/config.js`.
+
+If you want to use a different stack name, pass it as the first argument:
+
+```bash
+bash scripts/write_frontend_config.sh your-stack-name
+```
+
+The script uses your current AWS CLI configuration, including `AWS_PROFILE` and `AWS_DEFAULT_REGION` if you have them set.
+
+### 3. Why separate config from application code
+
+- `frontend/index.html` stays reusable across deployments.
+- Deployment-specific values are easier to replace without editing app logic.
+- Git history stays cleaner because local config changes are not mixed with frontend behavior changes.
+
+### 4. Open and test the frontend
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open:
+
+```text
+http://localhost:8000/frontend/
+```
+
+If `frontend/config.js` is missing or still contains the placeholder value, the page will show a clear status message and will not send the request.
+
 ## Security Notes
 
 - Never commit AWS credentials, access keys, or secrets.
 - Never commit `.env` files with sensitive values.
+- `frontend/config.js` should not contain secrets, but it is still local deployment config and should not be committed.
 - AWS credentials should be managed through secure local configuration or IAM roles.

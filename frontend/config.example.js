@@ -1,0 +1,3 @@
+window.APP_CONFIG = {
+  API_URL: "PASTE_CLICK_API_URL_HERE",
+};

@@ -30,17 +30,18 @@
     <p id="status">Status: waiting for a future API connection.</p>
     <p id="click-id"></p>
 
+    <script src="config.js"></script>
     <script>
-      const API_URL = "https://6bahqdizqa.execute-api.eu-central-1.amazonaws.com/click";
+      const API_URL = window.APP_CONFIG?.API_URL;
 
       const button = document.getElementById("click-button");
       const status = document.getElementById("status");
       const clickId = document.getElementById("click-id");
 
       async function sendClick() {
-        if (API_URL === "PASTE_CLICK_API_URL_HERE") {
+        if (!API_URL || API_URL === "PASTE_CLICK_API_URL_HERE") {
           status.textContent =
-            "Status: paste your deployed ClickApiUrl into API_URL first.";
+            "Status: create frontend/config.js and set APP_CONFIG.API_URL first.";
           clickId.textContent = "";
           return;
         }
