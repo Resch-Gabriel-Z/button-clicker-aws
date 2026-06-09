@@ -9,7 +9,12 @@ The final flow is expected to work like this:
 3. API Gateway invokes a Python Lambda function.
 4. Lambda validates the request and stores a click event in DynamoDB.
 
-In Phase 1, this architecture is documented only as a skeleton. The backend logic and deployment steps will be added later.
+Current backend state:
+
+- API Gateway route: `POST /click`
+- Lambda validates the request and writes a click event to DynamoDB
+- DynamoDB uses `click_id` as the primary key
+- Frontend integration is still a later phase
 
 ## Mermaid Diagram
 
